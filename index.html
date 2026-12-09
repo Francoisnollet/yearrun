@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yearrun · rétrospective / year in review · Claude</title>
+<meta name="claude:search" content="Une rétrospective de l'année (year in review), en français et en anglais : un outil qui transforme l'export de tes conversations Claude.ai en récit de ton année, racontée avec tes propres mots : moments, doutes, réussites, abandons, avec tes propres mots. On dépose son fichier d'export, le tri se fait dans le navigateur, puis Claude compose le récit. Style allrun : marine, bleu ciel, sable, pastille rouge, ombres décalées. Bilan d'année, rétrospective, year in review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: allrun — affirmé, néo-brutaliste adouci, mais une lecture calme pour le récit.
+   IDEA: une page allrun qui devient un petit livre de l'année une fois le récit composé.
+   PICTURE: une carte marine à ombre décalée qui montre trois fragments d'exemple.
+   COLOUR and TYPE: blanc, marine #0B2E4A, ciel #5E9BA6, sable #FFE3A6, rouge #E0262B en touche ; Space Grotesk, Space Mono pour étiquettes et boutons, Source Serif pour lire le récit.
+   LAYOUT: barre marine, accroche sur grille, bandeau ciel, trois portes numérotées, bloc marine pour la progression, récit en colonne de lecture. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1d2a);--ink:light-dark(#0B2E4A,#e9f1f4);--navy:#0B2E4A;--sky:#5E9BA6;--sun:#FFE3A6;--red:#E0262B;--card:light-dark(#ffffff,#10283a);--mute:light-dark(#3c5a6c,#a9bfca);--grid:light-dark(#eef2f4,#13293a);--sh:light-dark(#0B2E4A,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+#nosample{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.05;text-wrap:balance;margin:0;letter-spacing:-.01em}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1120px;margin:0 auto}
+.pill{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:0 .42em .08em;margin-left:.08em}
+.tag{display:inline-block;font:700 12px "Space Mono",monospace;background:var(--sky);color:#fff;padding:5px 10px;border-radius:3px;box-shadow:3px 3px 0 var(--sh);transform:rotate(-1.5deg)}
+.btn,button{font:700 14px "Space Mono",monospace;min-height:46px;padding:0 18px;border-radius:4px;border:2px solid var(--navy);background:var(--sun);color:var(--navy);box-shadow:4px 4px 0 var(--sh);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .12s,box-shadow .12s}
+button:hover:not(:disabled),.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}
+button.ghost{background:#fff;color:var(--navy)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.btn:focus-visible,label:focus-within,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{background:var(--navy);color:#fff;padding:12px max(5vw,16px)}.nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font:700 22px "Space Grotesk",sans-serif;color:#fff}.nav small{font:400 12px "Space Mono",monospace;color:#cfe0e6}
+.nav .right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lang{display:flex;gap:6px}
+.lang button{min-height:36px;padding:0 10px;font-size:12px;background:transparent;color:#fff;border:2px solid var(--sky);box-shadow:none}
+.lang button:hover:not(:disabled){transform:none;box-shadow:none;border-color:#fff}
+.lang button[aria-pressed=true]{background:var(--sun);color:var(--navy);border-color:var(--sun)}
+.hero{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(38px,5.6vw,52px);margin-top:18px}
+.hi{display:inline-block;background:var(--sun);color:var(--navy);border:2px solid var(--navy);box-shadow:5px 5px 0 var(--sh);padding:0 .18em .06em;border-radius:4px;transform:rotate(-1.2deg)}
+.hero .lead{font-size:17px;color:var(--mute);max-width:52ch;margin:18px 0 24px}
+.ex{background:var(--navy);color:#fff;border-radius:6px;box-shadow:8px 8px 0 var(--sky);padding:22px 22px 16px}
+.ex .h{font:700 12px "Space Mono",monospace;color:var(--sun);margin-bottom:10px}
+.ex p{font:17px/1.5 "Source Serif 4",Georgia,serif;margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid #1d4b66}
+.ex p:last-of-type{border:0;padding:0;margin:0}.ex b{font:700 12px "Space Mono",monospace;color:#9cc2cb;display:block;margin-bottom:3px}
+.ex small{display:block;margin-top:14px;color:#9cc2cb;font-size:13px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<nav class="nav"><div class="wrap">
+ <span class="logo">year<span class="pill">run</span></span>
+ <div class="right">
+  <small data-t="nav">un outil de la famille allrun</small>
+  <div class="lang" role="group" aria-label="Langue / Language">
+   <button data-lang="fr" aria-pressed="true">FR</button><button data-lang="en" aria-pressed="false">EN</button>
+  </div>
+ </div>
+</div></nav>
+<header class="band hero"><div class="wrap">
+ <div>
+  <span class="tag" data-t="tag1">TA RÉTROSPECTIVE AVEC CLAUDE</span>
+  <h1 data-h="h1">Ton année, racontée avec <span class="hi">tes propres mots</span>.</h1>
+  <p class="lead" data-t="lead">Pas de statistiques. Tes doutes, tes élans, ce que tu as réussi et ce que tu as laissé tomber, racontés avec tes propres mots, à partir de tes conversations avec Claude.</p>
+  <a class="btn" href="#etapes" data-t="start">COMMENCER →</a>
+ </div>
+ <div class="ex" id="ex">
+  <div class="h" data-t="exH">EXEMPLE INVENTÉ</div>
+  <p data-h="ex1"><b>FÉVRIER</b>Tu lances une idée à 23 h. <i>« Bon, c'est peut-être nul, mais… »</i></p>
+  <p data-h="ex2"><b>MAI</b>Trois semaines sur le même projet, puis plus un mot. On n'en reparlera plus.</p>
+  <p data-h="ex3"><b>OCTOBRE</b>Le premier truc publié. <i>« Ça tourne. Je n'y croyais pas. »</i></p>
+  <small data-t="exNote">Pour montrer le ton : sobre, honnête, sans bravo.</small>
+ </div>
+</div></header>
+
+<style>
+.trust{background:var(--sky);color:#fff;border-block:2px solid var(--navy);padding:16px max(5vw,16px)}
+.trust ul{list-style:none;margin:0 auto;padding:0;max-width:1120px;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;font-weight:500;font-size:14px}
+.trust li{display:flex;gap:8px;align-items:center}.trust li::before{content:"✓";display:grid;place-items:center;width:20px;height:20px;background:var(--sun);color:var(--navy);border-radius:3px;font-size:12px;font-weight:700}
+</style>
+<div class="trust"><ul><li data-t="tr1">Personne d'autre que Claude ne voit tes conversations</li><li data-t="tr2">Aucun serveur</li><li data-t="tr3">Rien n'est conservé</li><li data-t="tr4">Gratuit</li></ul></div>
+
+<style>
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:26px}
+.door{border:2px solid var(--navy);border-radius:6px;box-shadow:6px 6px 0 var(--sh);background:var(--card);display:flex;flex-direction:column;overflow:hidden}
+.door>.top{background:var(--navy);color:#fff;font:700 12px "Space Mono",monospace;padding:9px 14px}
+.door>.in{padding:20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.door h3{font-size:23px}.door.y{background:var(--sun);color:var(--navy)}.door.y .small{color:#3c5a6c}
+.door ol{margin:0;padding-left:1.2em;font-size:15px}.door li{margin:3px 0}
+.small{font-size:14px;color:var(--mute);margin:0}
+kbd{font:700 12px "Space Mono",monospace;background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:3px;padding:0 5px;white-space:nowrap}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:2px dashed var(--sky);border-radius:6px;padding:26px 12px;cursor:pointer;transition:background .2s,border-color .2s}
+.drop.next{border-style:solid;border-color:var(--red);background:color-mix(in srgb,var(--sun) 25%,transparent)}
+.drop.over{border-color:var(--red);background:color-mix(in srgb,var(--sun) 35%,transparent)}.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop strong{font-size:17px}
+.drop.busy{pointer-events:none;border-style:solid;border-color:var(--sky)}.drop.busy strong,.drop.busy>.small{display:none}
+.loading{display:flex;align-items:center;gap:12px;font-weight:700;font-size:16px;text-align:left}
+.spin{flex:none;width:24px;height:24px;border:3px solid var(--grid);border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}.err{color:var(--red);font-weight:700;margin:0;font-size:14px}
+.stats{display:none}.stats.on{display:block}.total{font-weight:700;margin:0 0 8px}
+.row{display:grid;grid-template-columns:3.4em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:13px;margin:2px 0}
+.bar{height:10px;background:var(--grid);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sky)}.row span:last-child{text-align:right;color:var(--mute);white-space:nowrap}
+.go{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:auto}
+.relay textarea{width:100%;min-height:120px;font:400 13px/1.4 "Space Mono",monospace;border:2px solid var(--navy);border-radius:4px;padding:10px;resize:vertical;background:#fff;color:var(--ink)}
+.steps3{margin:0;padding-left:1.2em}.steps3 li{margin:4px 0}
+.trym{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.trym .linkish{background:none;border:0;box-shadow:none;padding:0;min-height:32px;font:500 14px "Space Grotesk",sans-serif;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.trym .linkish:hover:not(:disabled){transform:none;box-shadow:none;color:var(--ink)}
+.trym select{font:400 13px "Space Grotesk",sans-serif;min-height:32px;padding:0 6px;border-width:1px}
+select{font:700 14px "Space Mono",monospace;min-height:46px;padding:0 10px;border-radius:4px;border:2px solid var(--navy);background:#fff;color:var(--navy)}
+@media(max-width:860px){.doors{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band" id="etapes"><div class="wrap">
+ <span class="tag" data-t="tag2">EN TROIS ÉTAPES</span>
+ <h2 style="font-size:clamp(30px,4.4vw,44px);margin-top:16px" data-t="h2">Ton année tient dans un fichier. On la raconte.</h2>
+ <div class="doors">
+  <section class="door y">
+   <div class="top" data-t="d1top">01 / EXPORTER</div>
+   <div class="in">
+    <h3 data-t="d1h">Récupère tes conversations</h3>
+    <ol>
+     <li data-t="s1">Ouvre claude.ai dans ton navigateur ou l'app Claude pour ordinateur (pas sur le téléphone).</li>
+     <li data-h="s2">Clique sur ton nom en bas à gauche, puis <kbd>Paramètres</kbd> → <kbd>Confidentialité</kbd> → <kbd>Exporter les données</kbd>. Choisis la période <kbd>Personnalisé</kbd>, du 1er janvier à aujourd'hui.</li>
+     <li data-h="s3">Claude t'envoie un code par e-mail. Entre-le, puis reclique sur <kbd>Exporter</kbd>.</li>
+     <li data-h="s4">Quelques minutes plus tard, un e-mail t'annonce que tes données sont prêtes. Clique : un petit fichier <kbd>.json</kbd> se télécharge. C'est normal, ce n'est qu'une liste de liens. Garde-le pour l'étape 02.</li>
+    </ol>
+   </div>
+  </section>
+  <section class="door">
+   <div class="top" data-t="d2top">02 / DÉPOSER</div>
+   <div class="in">
+    <h3 data-t="d2h">Dépose le fichier ici</h3>
+    <label class="drop" id="drop">
+     <input type="file" id="file" multiple accept=".zip,.json,application/zip,application/json">
+     <div class="loading" id="loading" hidden><span class="spin" aria-hidden="true"></span><span id="loadTxt" aria-live="polite"></span></div>
+     <strong id="dropA">Glisse ici le fichier .json reçu</strong>
+     <span class="small" id="dropB">ou clique pour le choisir. Le fichier conversations .zip marche aussi.</span>
+    </label>
+    <p class="small" data-t="privNote">yearrun n'a pas de serveur. Ton fichier est ouvert dans ton navigateur, et seuls tes messages partent vers Claude, avec ton compte, comme quand tu lui écris. Personne d'autre, pas même l'auteur de yearrun, ne voit tes conversations.</p>
+    <div id="links" hidden>
+     <p class="small" style="color:inherit;font-weight:700" data-t="linksIntro">Voici tes conversations. Clique pour les télécharger, puis dépose le fichier téléchargé dans le cadre ci-dessus.</p>
+     <div id="linkBtns" style="display:flex;flex-direction:column;gap:10px;margin:10px 0"></div>
+     <p class="small" data-t="linksNote">Le lien est valable 24 heures après l'e-mail et ne marche qu'une seule fois. S'il affiche une erreur, c'est qu'il a déjà servi : cherche le fichier conversations dans tes téléchargements, ou refais un export.</p>
+    </div>
+    <p class="err" id="err" hidden></p>
+    <div class="stats" id="stats"><p class="total" id="total"></p><div id="bars"></div></div>
+   </div>
+  </section>
+  <section class="door">
+   <div class="top" data-t="d3top">03 / FAIRE ÉCRIRE</div>
+   <div class="in">
+    <h3 data-t="d3h">Confie ton année à Claude</h3>
+    <p class="small" data-t="d3p"></p>
+    <div class="go">
+     <select id="year" disabled hidden><option>2026</option></select>
+     <button id="prep" disabled data-t="prep">COPIER MON ANNÉE</button>
+    </div>
+    <p class="toast" id="prepToast" aria-live="polite" style="margin:0"></p>
+    <ol class="steps3 small" style="color:inherit">
+     <li data-h="r1"></li><li data-h="r2"></li><li data-h="r3"></li>
+    </ol>
+    <a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener" data-t="openClaude" style="align-self:flex-start">OUVRIR CLAUDE ↗</a>
+    <p class="small" data-t="paidNote"></p>
+    <span id="nosample" hidden></span><span id="diag" hidden></span><span id="openIn" hidden></span><span id="try" hidden></span><select id="month" hidden></select><button id="go" hidden></button>
+   </div>
+  </section>
+  <section class="door relay">
+   <div class="top" data-t="d4top">04 / COLLER</div>
+   <div class="in">
+    <h3 data-t="d4h">Colle la réponse de Claude</h3>
+    <p class="small" data-t="d4p"></p>
+    <textarea id="paste" spellcheck="false" aria-label="Réponse de Claude"></textarea>
+    <div class="go"><button id="show" disabled data-t="show">AFFICHER MON ANNÉE →</button><div class="loading" id="showLoad" hidden><span class="spin" aria-hidden="true"></span><span id="showTxt" aria-live="polite"></span></div></div>
+    <p class="err" id="pasteErr" hidden></p>
+   </div>
+  </section>
+ </div>
+</div></main>
+
+<style>
+.run{background:var(--navy);color:#fff;border-radius:6px;box-shadow:10px 10px 0 var(--sky);padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}
+.run h2{font-size:clamp(28px,4vw,38px)}.run .phase{color:var(--sun);font-weight:700;margin:12px 0 0}
+.months{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.m{background:#0a2639;border-radius:4px;padding:9px 12px;display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#9cc2cb}
+.m b{font:700 13px "Space Mono",monospace;color:#fff}.m.empty{opacity:.4}.m.ok{background:#fff;color:var(--navy)}.m.ok b{color:var(--navy)}
+.m.on{background:var(--sun);color:var(--navy)}.m.on b{color:var(--navy)}.m.on span{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+#resume{margin-top:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}#resumeMsg{color:#cfe0e6;font-size:14px}
+@media(max-width:760px){.run{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="progress" hidden style="padding-top:0"><div class="wrap run">
+ <div>
+  <span class="tag" style="background:var(--red)" data-t="runTag">EN COURS</span>
+  <h2 style="margin-top:16px" data-t="runH">Claude relit ton année.</h2>
+  <p class="phase" id="phase"></p>
+  <p id="model" style="font:400 12px 'Space Mono',monospace;color:#9cc2cb;margin:8px 0 0"></p>
+  <div id="resume" hidden><span id="resumeMsg"></span><button id="again" data-t="again">REPRENDRE →</button></div>
+ </div>
+ <ul class="months" id="months"></ul>
+</div></section>
+
+<style>
+.book{max-width:720px;margin:0 auto}
+.book h2.t{font-size:clamp(32px,5vw,46px);margin-top:16px}
+.book .intro{color:var(--mute);margin:12px 0 0;font-size:15px}
+.frags{list-style:none;padding:0;margin:30px 0 0}
+.frag{position:relative;padding:20px 0 18px 18px;border-left:3px solid var(--grid);transition:border-color .2s}
+.frag.sel{border-left-color:var(--red)}
+.frag .when{font:700 12px "Space Mono",monospace;color:var(--sky);display:block;margin-bottom:6px}
+.frag p{margin:0;font:19px/1.6 "Source Serif 4",Georgia,serif}
+.frag blockquote{margin:8px 0 0;font:italic 19px/1.6 "Source Serif 4",Georgia,serif;color:var(--mute)}
+.frag label{display:inline-flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute);cursor:pointer;min-height:32px}
+.frag input{width:18px;height:18px;accent-color:var(--red)}
+.revient{margin-top:36px;background:var(--navy);color:#fff;border-radius:6px;box-shadow:8px 8px 0 var(--sky);padding:24px}
+.revient h3{font-size:22px}.revient ul{margin:12px 0 0;padding-left:1.2em}.revient li{margin:8px 0;font:18px/1.55 "Source Serif 4",Georgia,serif}
+.share{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:30px}
+.care{margin:26px 0 0;padding:12px 16px;border-left:3px solid var(--sky);font-size:15px;color:var(--mute)}.care a{color:var(--ink)}
+.toast{font-size:14px;color:var(--red);font-weight:700}
+.vu{margin-top:44px;padding-top:30px;border-top:2px dashed var(--grid)}
+.vu .small{margin:10px 0 0}
+.pcard{margin-top:22px;background:var(--navy);color:#E9F1F4;border-radius:6px;box-shadow:8px 8px 0 var(--sky);padding:clamp(20px,3vw,30px)}
+.pcard .tag{background:var(--sun);color:var(--navy);box-shadow:none;transform:none}
+.pcard h3{color:#fff}
+.pcard h3{font-size:clamp(24px,3.4vw,30px);margin-top:12px}
+.pcard ul{list-style:none;margin:16px 0 0;padding:0}
+.pcard li{padding:12px 0;border-top:1px solid rgba(255,255,255,.16);font:18px/1.55 "Source Serif 4",Georgia,serif}
+.pcard li i{display:block;margin-top:4px;color:var(--sun)}
+.pcard .fin{margin:14px 0 0;color:#fff;font:italic 18px/1.55 "Source Serif 4",Georgia,serif}
+.pcard .hon{margin:16px 0 0;font-size:13px;color:#9cc2cb}
+</style>
+<section class="band" id="result" hidden style="padding-top:0"><div class="book">
+ <span class="tag" data-t="resTag">TON RÉCIT</span>
+ <h2 class="t" id="mTitle"></h2>
+ <p class="intro" id="intro"></p>
+ <ol class="frags" id="frags"></ol>
+ <div class="revient" id="revient" hidden></div>
+ <p class="care" id="care" hidden></p>
+ <div class="share">
+  <button id="copyAll" data-t="copyAll">COPIER LE RÉCIT</button>
+  <button class="ghost" id="copySel" disabled data-t="copySel">COPIER MA SÉLECTION</button>
+  <button class="ghost" id="regen" hidden data-t="regen">AUTRE VERSION ↻</button>
+  <button class="ghost" id="prevR" hidden data-t="prev">↺ VERSION PRÉCÉDENTE</button>
+  <button class="ghost" id="restart" data-t="restart">COLLER UNE AUTRE VERSION</button>
+  <span class="toast" id="toast" aria-live="polite"></span>
+ </div>
+ <div class="vu">
+  <button id="seeMe" hidden data-t="seeMe">ET CLAUDE, IL T'A VU COMMENT ?</button>
+  <p class="small" data-t="otherNote">Un court portrait de ta façon d'écrire à Claude, fait pour être partagé.</p>
+  <p class="toast" id="pToast" aria-live="polite" style="margin:10px 0 0"></p>
+  <div class="pcard" id="pCard" hidden>
+   <span class="tag" data-t="pTag">VU PAR CLAUDE</span>
+   <h3 id="pTitle"></h3>
+   <ul id="pObs"></ul>
+   <p class="fin" id="pFin"></p>
+   <p class="hon" data-t="pHonest"></p>
+   <div class="share" style="margin-top:18px"><button class="ghost" id="copyP" data-t="copyP">COPIER LE PORTRAIT</button><button class="ghost" id="pAgain" hidden data-t="pAgain">AUTRE PORTRAIT ↻</button><button class="ghost" id="prevP" hidden data-t="prev">↺ VERSION PRÉCÉDENTE</button><button class="ghost" id="imgP" hidden data-t="imgP">TÉLÉCHARGER L'IMAGE ↓</button></div>
+   <div id="imgBox" hidden style="margin-top:16px"><p class="small" data-t="imgHint" style="color:#9cc2cb"></p><img id="pImg" alt="" style="width:100%;max-width:432px;display:block;margin-top:10px;border-radius:6px;border:1px solid rgba(255,255,255,.3)"></div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+footer{background:var(--navy);color:#cfe0e6;font-size:14px}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--sun)}
+</style>
+<footer class="band"><div class="wrap"><div><span class="logo">year<span class="pill">run</span></span><br><span data-t="foot">Un outil de la famille allrun · par François Nollet</span></div><a href="https://github.com/Francoisnollet">github.com/Francoisnollet</a></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const L={
+fr:{
+ title:'yearrun · ta rétrospective avec Claude',
+ nav:'un outil de la famille allrun',tag1:'TA RÉTROSPECTIVE AVEC CLAUDE',
+ h1:'Ton année, racontée avec <span class="hi">tes propres mots</span>.',
+ lead:'Pas de statistiques. Tes doutes, tes élans, ce que tu as réussi et ce que tu as laissé tomber, racontés avec tes propres mots, à partir de tes conversations avec Claude.',
+ start:'COMMENCER →',exH:'EXEMPLE INVENTÉ',exAria:'Exemple de récit',
+ ex1:'<b>FÉVRIER</b>Tu lances une idée à 23 h. <i>« Bon, c\'est peut-être nul, mais… »</i>',
+ ex2:'<b>MAI</b>Trois semaines sur le même projet, puis plus un mot. On n\'en reparlera plus.',
+ ex3:'<b>OCTOBRE</b>Le premier truc publié. <i>« Ça tourne. Je n\'y croyais pas. »</i>',
+ exNote:'Pour montrer le ton : sobre, honnête, sans bravo.',
+ tr1:'Personne d\'autre que Claude ne voit tes conversations',tr2:'Aucun serveur',tr3:'Rien n\'est conservé',tr4:'Gratuit',
+ privNote:'yearrun n\'a pas de serveur. Ton fichier est ouvert dans ton navigateur, et c\'est toi qui transmets tes messages à Claude, avec ton compte. Personne d\'autre, pas même l\'auteur de yearrun, ne voit tes conversations.',
+ tag2:'EN QUATRE ÉTAPES',h2:'Ton année tient dans un fichier. On la raconte.',
+ d1top:'01 / EXPORTER',d1h:'Récupère tes conversations',
+ s1:'Ouvre claude.ai dans ton navigateur ou l\'app Claude pour ordinateur (pas sur le téléphone).',
+ s2:'Clique sur ton nom en bas à gauche, puis <kbd>Paramètres</kbd> → <kbd>Confidentialité</kbd> → <kbd>Exporter les données</kbd>. Choisis la période <kbd>Personnalisé</kbd>, du 1er janvier à aujourd\'hui.',
+ s3:'Claude t\'envoie un code par e-mail. Entre-le, puis reclique sur <kbd>Exporter</kbd>.',
+ s4:'Quelques minutes plus tard, un e-mail t\'annonce que tes données sont prêtes. Clique : un petit fichier <kbd>.json</kbd> se télécharge. C\'est normal, ce n\'est qu\'une liste de liens. Garde-le pour l\'étape 02.',
+ d2top:'02 / DÉPOSER',d2h:'Dépose le fichier ici',
+ dropIdleA:'Glisse ici le fichier .json reçu',dropIdleB:'ou clique pour le choisir. Le fichier conversations .zip marche aussi.',
+ dropNextA:'Ensuite : dépose ici le fichier conversations téléchargé',dropNextB:'Son nom ressemble à conversations-000.zip. Il est dans tes téléchargements.',
+ dropDoneA:'Fichier lu ✓',dropDoneB:'Passe à l\'étape 03. Tu peux déposer un autre fichier pour recommencer.',
+ linksIntro:'Voici tes conversations. Clique pour les télécharger, puis dépose le fichier téléchargé dans le cadre ci-dessus.',
+ linksNote:'Le lien est valable 24 heures après l\'e-mail et ne marche qu\'une seule fois. S\'il affiche une erreur, c\'est qu\'il a déjà servi : cherche le fichier conversations dans tes téléchargements, ou refais un export.',
+ linkBtn:(n,i)=>`TÉLÉCHARGER MES CONVERSATIONS${n>1?` · PARTIE ${i+1}`:''} ↓`,
+ d3top:'03 / FAIRE ÉCRIRE',d3h:'Confie ton année à Claude',prep:'COPIER MON ANNÉE',prepCopied:'Copié ✓ Colle-le dans une nouvelle conversation Claude.',r1:'Ouvre une <b>nouvelle conversation</b> dans Claude.',r2:'Colles-y ton année (Ctrl+V ou Cmd+V). Claude la transforme en pièce jointe.',r3:'Écris <b>vas-y</b> et envoie. Claude répond par un bloc de code : clique sur son bouton <b>Copier</b>.',openClaude:'OUVRIR CLAUDE ↗',paidNote:'Il faut un compte Claude payant : le texte est trop long pour l\'offre gratuite. Choisis le meilleur modèle disponible, le récit n\'en sera que plus fin.',d4top:'04 / COLLER',d4h:'Colle la réponse de Claude',d4p:'Colle ici le bloc copié depuis Claude. Ton récit et ton portrait « Vu par Claude » s\'affichent en dessous.',show:'AFFICHER MON ANNÉE →',ld1:'Lecture de ton récit…',ld2:'Mise en page de ton année…',ld3:'Préparation du portrait…',pasteBad:'Ce texte ne ressemble pas à la réponse attendue. Copie le bloc de code de Claude avec son bouton « Copier », sans rien d\'autre.',otherNote:'Pour une autre version du récit ou du portrait, écris « autre version » à Claude, puis recolle sa réponse à l\'étape 04.',
+ d3p:'yearrun prépare un texte avec tes messages de l\'année, triés et allégés, et les consignes pour Claude. Tout se fait dans ton navigateur.',
+ tryBtn:'ou essayer sur un mois seulement',
+ monthAria:'Mois d\'essai',yearAria:'Année',go:'RACONTER MON ANNÉE →',cont:'CONTINUER →',
+ nosample:'Pour que Claude écrive ton récit, cette page doit être ouverte dans Claude, en étant connecté à ton compte.',nosampleHint:'Si tu as cliqué depuis LinkedIn, WhatsApp ou une autre app, ouvre le lien dans ton navigateur habituel (Chrome, Safari, Firefox…), là où tu es connecté à claude.ai. Les étapes 01 et 02 marchent déjà ici.',openIn:'OUVRIR YEARRUN DANS CLAUDE ↗',diagTop:'Diagnostic : la page est ouverte en dehors de Claude. Clique sur le bouton ci-dessous.',diagNoRt:'Diagnostic : ce navigateur n\'affiche pas la page dans Claude. Ouvre le lien dans ton navigateur habituel, connecté à claude.ai.',diagNull:'Diagnostic : la page est bien dans Claude, mais Claude n\'a pas répondu. Vérifie que tu es connecté à claude.ai, puis recharge la page. Avec un compte d\'entreprise, ton organisation a peut-être désactivé cette fonction.',
+ runTag:'EN COURS',runH:'Claude relit ton année.',again:'REPRENDRE →',
+ resTag:'TON RÉCIT',intro:'Coche les moments que tu veux bien partager. Le reste reste à toi.',
+ introTry:(m,y)=>`Essai sur ${m} ${y}. Si le ton te va, lance l'année entière : ce mois ne sera pas relu.`,
+ copyAll:'COPIER LE RÉCIT',copySel:'COPIER MA SÉLECTION',regen:'AUTRE VERSION ↻',restart:'COLLER UNE AUTRE VERSION',
+ foot:'Un outil de la famille allrun · par François Nollet',
+ months:['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],short:['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'],
+ total:(c,y,n)=>`${c} conversation${c>1?'s':''} en ${y}, ${n} messages de toi.`,
+ msg:'msg',mEmpty:'rien',mOk:'relu ✓',mTodo:'à lire',mOn:(i,n)=>n>1?`lecture ${i}/${n}`:'lecture…',
+ phRead:m=>`Lecture de ${m}…`,phWrite:'Écriture du récit…',phDone:'C\'est prêt.',phPause:'En pause.',
+ eRate:'Limite d\'usage atteinte. Ce qui est déjà relu est gardé : reprends dans quelques minutes, sans fermer la page.',
+ eGrant:'Claude n\'a pas été autorisé pour cette page. Recharge-la et accepte la demande.',
+ eOther:m=>`Interruption : ${m}. Ce qui est déjà relu est gardé.`,eUnknown:'erreur inconnue',
+ stRead:'Lecture des mois',stWrite:'Écriture du récit',
+ tier:{quick:'niveau léger (famille Haiku)',default:'niveau équilibré (famille Sonnet)',complex:'niveau le plus puissant (famille Opus)'},
+ share:'à partager',revient:'Ce qui revient',
+ rgRun:'Nouvelle version en cours, compte une à deux minutes…',rgRate:'Limite d\'usage atteinte : réessaie dans quelques minutes.',rgFail:'La nouvelle version a échoué. Tu peux réessayer.',
+ copied:'Copié.',copyFail:'Copie refusée par le navigateur.',
+ yTitle:y=>`Ton année ${y}`,selHead:y=>`Mon année ${y} avec Claude, en quelques moments :`,selFoot:'— écrit avec yearrun',
+ eZip:'Le module de lecture des .zip n\'a pas chargé. Dézippe le fichier et dépose les .json qu\'il contient.',
+ eRead:'Lecture impossible.',eNoData:'Ce fichier ne contient ni conversations ni liens d\'export. Est-ce bien un fichier de l\'export Claude ?',
+ eNoConv:'Aucune conversation trouvée dans ce fichier.',reading:'Lecture…',loadRead:n=>`Lecture de ${n}…`,loadOpen:n=>`Ouverture de ${n}…`,loadUnzip:p=>`Décompression… ${p} %`,loadParse:'Analyse de tes conversations…',loadStats:'Calcul de ton année…',untitled:'Sans titre',eBad:'Le récit reçu est incomplet.',
+ prev:'↺ VERSION PRÉCÉDENTE',fNone:'(aucun message)',fCount:(n,k)=>`${n} messages, ${k} retenus`,fName:y=>`yearrun-${y}.txt`,dlFail:'Le téléchargement a échoué. Utilise « ou copier le texte ».',imgP:'VOIR L\'IMAGE À PARTAGER',imgSaved:'Image enregistrée.',imgHint:'Pour l\'enregistrer : clic droit sur l\'image (ou appui long sur téléphone), puis « Enregistrer l\'image ».',imgFail:'L\'image n\'a pas pu être enregistrée.',imgFoot:'ta rétrospective avec Claude',imgFile:y=>`yearrun-${y}-vu-par-claude.png`,
+ care:'Ton année a eu des moments très lourds. Si c\'est encore le cas, en parler à quelqu\'un aide : <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> donne les lignes d\'écoute gratuites de ton pays.',
+ seeMe:'ET CLAUDE, IL T\'A VU COMMENT ?',seeMeNote:'Un court portrait de ta façon d\'écrire à Claude, fait pour être partagé. Un appel de plus, à partir des mois déjà lus.',pTag:'VU PAR CLAUDE',pRun:'Claude relit ta façon de lui écrire…',pFail:'Le portrait a échoué. Tu peux réessayer.',copyP:'COPIER LE PORTRAIT',pAgain:'AUTRE PORTRAIT ↻',
+ pHonest:'Ce portrait vient d\'une relecture de tes messages de l\'année par Claude, à partir du fichier préparé par yearrun.',
+ pShare:y=>`Vu par Claude, mon année ${y} :`,
+ hab:(n,y,night,morn,top,busy,pol)=>`${n} messages envoyés en ${y}. ${night} % entre 22 h et 5 h, ${morn} % entre 5 h et 9 h. Heure la plus fréquente : ${top} h. Mois le plus actif : ${busy}. Messages contenant « merci », « stp », « s'il te plaît » ou « svp » : ${pol} %.`
+},
+en:{
+ title:'yearrun · your year in review with Claude',
+ nav:'a tool from the allrun family',tag1:'YOUR YEAR IN REVIEW WITH CLAUDE',
+ h1:'Your year, told in <span class="hi">your own words</span>.',
+ lead:'No statistics. Your doubts, your sparks, what you pulled off and what you let go, told in your own words, from your conversations with Claude.',
+ start:'GET STARTED →',exH:'MADE-UP EXAMPLE',exAria:'Example story',
+ ex1:'<b>FEBRUARY</b>You start an idea at 11 p.m. <i>“Okay, this might be dumb, but…”</i>',
+ ex2:'<b>MAY</b>Three weeks on the same project, then not a word. It never comes up again.',
+ ex3:'<b>OCTOBER</b>The first thing you ship. <i>“It works. I didn\'t think it would.”</i>',
+ exNote:'To show the tone: plain, honest, no applause.',
+ tr1:'No one but Claude sees your conversations',tr2:'No server',tr3:'Nothing is kept',tr4:'Free',
+ privNote:'yearrun has no server. Your file is opened in your browser, and you are the one who hands your messages to Claude, with your account. No one else, not even yearrun\'s author, sees your conversations.',
+ tag2:'IN FOUR STEPS',h2:'Your year fits in one file. Let\'s tell it.',
+ d1top:'01 / EXPORT',d1h:'Get your conversations',
+ s1:'Open claude.ai in your browser or the Claude desktop app (not on your phone).',
+ s2:'Click your name at the bottom left, then <kbd>Settings</kbd> → <kbd>Privacy</kbd> → <kbd>Export data</kbd>. Pick the <kbd>Custom</kbd> range, from January 1 to today.',
+ s3:'Claude emails you a code. Enter it, then click <kbd>Export</kbd> again.',
+ s4:'A few minutes later, an email says your data is ready. Click it: a small <kbd>.json</kbd> file downloads. That\'s normal, it\'s just a list of links. Keep it for step 02.',
+ d2top:'02 / DROP',d2h:'Drop the file here',
+ dropIdleA:'Drop the .json file you received here',dropIdleB:'or click to choose it. The conversations .zip works too.',
+ dropNextA:'Next: drop the downloaded conversations file here',dropNextB:'Its name looks like conversations-000.zip. It\'s in your downloads.',
+ dropDoneA:'File read ✓',dropDoneB:'Go to step 03. You can drop another file to start over.',
+ linksIntro:'Here are your conversations. Click to download them, then drop the downloaded file in the box above.',
+ linksNote:'The link is valid for 24 hours after the email and works only once. If it shows an error, it has already been used: look for the conversations file in your downloads, or export again.',
+ linkBtn:(n,i)=>`DOWNLOAD MY CONVERSATIONS${n>1?` · PART ${i+1}`:''} ↓`,
+ d3top:'03 / GET IT WRITTEN',d3h:'Hand your year to Claude',
+ d3p:'yearrun prepares a text with your messages from the year, sorted and trimmed, plus the instructions for Claude. It all happens in your browser.',prep:'COPY MY YEAR',prepCopied:'Copied ✓ Paste it into a new Claude conversation.',r1:'Open a <b>new conversation</b> in Claude.',r2:'Paste your year into it (Ctrl+V or Cmd+V). Claude turns it into an attachment.',r3:'Type <b>go</b> and send. Claude answers with a code block: click its <b>Copy</b> button.',openClaude:'OPEN CLAUDE ↗',paidNote:'You need a paid Claude plan: the text is too long for the free plan. Pick the best model you have, the story will be all the finer.',d4top:'04 / PASTE',d4h:'Paste Claude\'s answer',d4p:'Paste the block you copied from Claude here. Your story and your “As Claude sees you” portrait appear below.',show:'SHOW MY YEAR →',ld1:'Reading your story…',ld2:'Laying out your year…',ld3:'Preparing your portrait…',pasteBad:'This doesn\'t look like the expected answer. Copy Claude\'s code block with its “Copy” button, and nothing else.',otherNote:'For another version of the story or the portrait, write “another version” to Claude, then paste its answer again in step 04.',
+ tryBtn:'or try it on just one month',
+ monthAria:'Trial month',yearAria:'Year',go:'TELL MY YEAR →',cont:'CONTINUE →',
+ nosample:'For Claude to write your story, this page has to be open in Claude, signed in to your account.',nosampleHint:'If you clicked from LinkedIn, WhatsApp or another app, open the link in your usual browser (Chrome, Safari, Firefox…), where you\'re signed in to claude.ai. Steps 01 and 02 already work here.',openIn:'OPEN YEARRUN IN CLAUDE ↗',diagTop:'Diagnosis: the page is open outside Claude. Click the button below.',diagNoRt:'Diagnosis: this browser isn\'t showing the page inside Claude. Open the link in your usual browser, signed in to claude.ai.',diagNull:'Diagnosis: the page is inside Claude, but Claude didn\'t answer. Check that you\'re signed in to claude.ai, then reload the page. On a work account, your organization may have turned this feature off.',
+ runTag:'IN PROGRESS',runH:'Claude is rereading your year.',again:'RESUME →',
+ resTag:'YOUR STORY',intro:'Tick the moments you\'re willing to share. The rest stays yours.',
+ introTry:(m,y)=>`Trial on ${m} ${y}. If the tone works for you, run the whole year: this month won't be read again.`,
+ copyAll:'COPY THE STORY',copySel:'COPY MY SELECTION',regen:'ANOTHER VERSION ↻',restart:'PASTE ANOTHER VERSION',
+ foot:'A tool from the allrun family · by François Nollet',
+ months:['January','February','March','April','May','June','July','August','September','October','November','December'],short:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+ total:(c,y,n)=>`${c} conversation${c>1?'s':''} in ${y}, ${n} messages from you.`,
+ msg:'msg',mEmpty:'none',mOk:'read ✓',mTodo:'to read',mOn:(i,n)=>n>1?`reading ${i}/${n}`:'reading…',
+ phRead:m=>`Reading ${m}…`,phWrite:'Writing the story…',phDone:'It\'s ready.',phPause:'Paused.',
+ eRate:'Usage limit reached. What\'s already been read is kept: resume in a few minutes, without closing the page.',
+ eGrant:'Claude wasn\'t allowed for this page. Reload it and accept the request.',
+ eOther:m=>`Interrupted: ${m}. What's already been read is kept.`,eUnknown:'unknown error',
+ stRead:'Reading the months',stWrite:'Writing the story',
+ tier:{quick:'light tier (Haiku family)',default:'balanced tier (Sonnet family)',complex:'most capable tier (Opus family)'},
+ share:'to share',revient:'What keeps coming back',
+ rgRun:'New version in progress, allow a minute or two…',rgRate:'Usage limit reached: try again in a few minutes.',rgFail:'The new version failed. You can try again.',
+ copied:'Copied.',copyFail:'The browser refused to copy.',
+ yTitle:y=>`Your ${y}`,selHead:y=>`My ${y} with Claude, in a few moments:`,selFoot:'— written with yearrun',
+ eZip:'The .zip reader didn\'t load. Unzip the file and drop the .json files inside.',
+ eRead:'Couldn\'t read the file.',eNoData:'This file has neither conversations nor export links. Is it really a file from the Claude export?',
+ eNoConv:'No conversations found in this file.',reading:'Reading…',loadRead:n=>`Reading ${n}…`,loadOpen:n=>`Opening ${n}…`,loadUnzip:p=>`Unzipping… ${p}%`,loadParse:'Analysing your conversations…',loadStats:'Working out your year…',untitled:'Untitled',eBad:'The story received is incomplete.',
+ prev:'↺ PREVIOUS VERSION',fNone:'(no messages)',fCount:(n,k)=>`${n} messages, ${k} kept`,dlFail:'The download failed. Use “or copy the text”.',fName:y=>`yearrun-${y}.txt`,imgP:'SEE THE IMAGE TO SHARE',imgSaved:'Image saved.',imgHint:'To save it: right-click the image (or long-press on a phone), then “Save image”.',imgFail:'The image could not be saved.',imgFoot:'your year in review with Claude',imgFile:y=>`yearrun-${y}-as-claude-sees-you.png`,
+ care:'Your year had some very heavy moments. If that\'s still the case, talking to someone helps: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> lists free helplines in your country.',
+ seeMe:'AND HOW DID CLAUDE SEE YOU?',seeMeNote:'A short portrait of the way you write to Claude, made to be shared. One more call, from the months already read.',pTag:'AS CLAUDE SEES YOU',pRun:'Claude is rereading the way you write to it…',pFail:'The portrait failed. You can try again.',copyP:'COPY THE PORTRAIT',pAgain:'ANOTHER PORTRAIT ↻',
+ pHonest:'This portrait comes from Claude rereading your messages from the year, using the file yearrun prepared.',
+ pShare:y=>`As Claude saw me in ${y}:`,
+ hab:(n,y,night,morn,top,busy,pol)=>`${n} messages sent in ${y}. ${night}% between 10 p.m. and 5 a.m., ${morn}% between 5 and 9 a.m. Most frequent hour: ${top}:00. Busiest month: ${busy}. Messages containing "thanks", "thank you", "please", "merci" or "stp": ${pol}%.`
+}};
+
+const PR={
+fr:{
+ relay:(an,hab)=>`YEARRUN — MA RÉTROSPECTIVE ${an} AVEC CLAUDE
+
+Claude, ce fichier contient une sélection de mes propres messages envoyés à Claude en ${an} (pas tes réponses), rangés par mois et par conversation, datés [jour/mois heure]. Pour les mois chargés, seuls les messages les plus parlants ont été gardés ; le nombre total de messages de chaque mois est indiqué. Lis tout le fichier avant d'écrire, en entier.
+
+Quand je t'écris « vas-y », tu produis deux choses : le récit de mon année et un portrait « Vu par Claude ».
+
+LE RÉCIT, un « photo-montage textuel » : une suite de fragments courts, posés côte à côte comme des photos, qui racontent l'année par touches plutôt que par un résumé.
+- Un titre pour l'année, tiré si possible de mes propres mots.
+- 15 à 25 fragments, jamais plus de 25 : choisis, ne garde que le plus fort, dans l'ordre chronologique. Chaque fragment : un repère de temps (mois ou saison), 1 à 4 phrases à la deuxième personne, et quand c'est possible une citation exacte de moi (15 mots max).
+- Cherche ce que j'ai vécu, pas ce dont j'ai parlé : moments marquants, doutes, élans, victoires, abandons et impasses.
+- Varie le rythme et les débuts : ne commence jamais deux fragments de suite par une date. Alterne phrases courtes, énumérations, fragments d'une seule ligne.
+- Choisis des citations qui portent une émotion, un doute ou un enjeu, plutôt que celles qui décrivent un simple fait.
+- Autant de doutes et d'échecs que de réussites. Une année sans creux n'est pas crédible.
+- Les silences : repère les sujets qui ont occupé un ou plusieurs mois puis ne reviennent jamais, et donne-leur un ou deux fragments (« En avril, X. On n'en reparlera plus. »).
+- Trois constats « Ce qui revient » : les schémas qui traversent l'année, formulés comme des constats, pas comme des conseils.
+Ton : sobre, précis, honnête plutôt que flatteur. Si j'ai lancé dix choses et fini deux, le récit le montre, sans l'adoucir ni l'accabler. Aucune morale, aucun bravo, aucune projection sur l'année suivante. N'invente rien : chaque fragment s'appuie sur des messages réels. Ignore les échanges purement utilitaires sans enjeu personnel. Ne recopie jamais de données sensibles (mots de passe, clés, numéros, adresses). Si mes messages montrent une détresse sérieuse (désespoir, idées noires, envie d'en finir), raconte sobrement, sans numéro d'aide ni conseil dans le récit, et indique "detresse": true ; sinon false.
+
+LE PORTRAIT « VU PAR CLAUDE » : ce qu'un lecteur attentif remarque de la façon dont je te parle. Tu écris en tant que Claude, à la première personne, en t'adressant à moi (« tu m'écris… »).
+- Un titre court, 8 mots au maximum, entre guillemets seulement si c'est une citation exacte de moi.
+- 4 observations, une phrase chacune, concrètes et vérifiables : moments où j'écris, formules qui reviennent, ce que je te délègue ou te confie, comment je réagis quand ça coince, politesse, humour. Une courte citation exacte de moi (15 mots max) quand elle est légère et parlante.
+- Au plus deux des chiffres ci-dessous, glissés naturellement. N'affirme rien qu'ils contredisent.
+- Une phrase de fin, sobre.
+La relation, pas la personnalité : aucun diagnostic, aucun adjectif de caractère, aucune flatterie, aucun conseil. Ce portrait est fait pour être partagé publiquement : aucune citation ni allusion qui touche à l'intime (solitude, fatigue, moral, argent, manque de travail, santé, famille, couple), aucun nom de personne, aucune adresse.
+
+FORMAT DE RÉPONSE, OBLIGATOIRE : réponds uniquement par un seul bloc de code json, sans aucun texte avant ni après, sans commentaire sur ta lecture. Ce bloc sera collé dans la page yearrun, qui le met en page. Structure exacte :
+{"titre": string, "fragments": [{"quand": string, "texte": string, "citation": string ou ""}], "revient": [string, string, string], "detresse": boolean, "portrait": {"titre": string, "observations": [{"texte": string, "citation": string ou ""}], "fin": string}}
+Écris dans la langue de mes messages. Si je te demande ensuite « autre version », refais le récit et le portrait avec d'autres moments, d'autres citations et d'autres titres, dans le même format.
+
+CHIFFRES EXACTS (calculés sur tous mes messages de l'année) :
+${hab}
+
+MES MESSAGES :
+`,
+ p1:(mois,an,data,i,n)=>`Tu reçois mes messages à Claude pour ${mois} ${an}${n>1?` (partie ${i+1} sur ${n})`:''}. Chaque conversation a un titre, puis mes messages datés [jour/mois heure]. Seuls mes messages sont fournis, pas les réponses de Claude.
+
+Ton rôle : relever la matière d'un bilan personnel, pas résumer les conversations. Cherche ce que j'ai vécu, pas ce dont j'ai parlé.
+
+Relève, pour cette période :
+1. MOMENTS — 3 à 8 instants marquants : date, ce qui se passait en une phrase, et une citation exacte de mes mots (15 mots max) qui le capture.
+2. DOUTES — les moments où j'hésite, je me remets en question. Cite-moi.
+3. ÉLANS — les idées ou projets qui démarrent, avec le premier signe d'enthousiasme.
+4. VICTOIRES — ce qui aboutit : un truc publié, un problème résolu, une décision prise.
+5. ABANDONS ET IMPASSES — ce que je laisse tomber, ce qui coince, ce qui échoue.
+6. FILS EN COURS — les sujets ouverts et pas refermés (nom du sujet + dernière date vue).
+7. CE QUI REVIENT — une phrase sur un schéma qui se répète, s'il y en a un.
+8. COMMENT JE T'ÉCRIS — 2 à 4 observations concrètes sur ma façon d'écrire à Claude : moments de la journée, formules qui reviennent, ce que je te délègue ou te confie, comment je réagis quand ça ne marche pas, politesse, impatience, humour. Chacune appuyée par une courte citation. Rien sur ma personnalité ou ma psychologie : seulement ce qui se voit dans mes messages.
+
+Règles :
+- N'invente rien. Chaque élément s'appuie sur un passage réel ; une interprétation commence par « (lecture) ».
+- Mes mots avant les tiens : cite plutôt que reformuler.
+- Pas de jugement, pas d'encouragements.
+- Ignore les échanges purement utilitaires sans enjeu personnel (recette, traduction, syntaxe, texte collé).
+- Ne recopie jamais de données sensibles : mots de passe, clés, numéros, adresses.
+- Réponds dans la langue de mes messages. Format : Markdown, rubriques ci-dessus, vide autorisé.
+
+MES MESSAGES :
+${data}`,
+ p2:(an,fiches,un)=>`Tu reçois ${un?`la fiche d'un seul mois (${un}) extraite`:'des fiches mensuelles extraites'} de mes conversations avec Claude en ${an}.
+
+Compose un « photo-montage textuel » de ${un?'ce mois':'mon année'} : une suite de fragments courts, posés côte à côte comme des photos, qui racontent ${un?'le mois':"l'année"} par touches plutôt que par un résumé.
+
+- Un titre pour ${un?'ce mois':"l'année"}, tiré si possible de mes propres mots.
+- ${un?'5 à 8 fragments, jamais plus de 8':'15 à 25 fragments, jamais plus de 25 : choisis, ne garde que le plus fort'}, dans l'ordre chronologique. Chaque fragment : un repère de temps (mois ou saison), 1 à 4 phrases à la deuxième personne, et quand c'est possible une citation exacte de moi (15 mots max).
+- Varie le rythme et les débuts : ne commence jamais deux fragments de suite par une date (« Le 12, tu… »). Alterne phrases courtes, énumérations, fragments d'une seule ligne.
+- Choisis des citations qui portent une émotion, un doute ou un enjeu, plutôt que celles qui décrivent un simple fait.
+- Autant de doutes et d'échecs que de réussites. Une année sans creux n'est pas crédible.
+- Les silences : repère dans les « fils en cours » les sujets qui ont occupé un ou plusieurs mois puis ne reviennent jamais, et donne-leur un ou deux fragments (« En avril, X. On n'en reparlera plus. »).
+- Trois constats « Ce qui revient » : les schémas qui traversent l'année, formulés comme des constats, pas comme des conseils.
+
+Ton : sobre, précis, honnête plutôt que flatteur. Si j'ai lancé dix choses et fini deux, le récit le montre, sans l'adoucir ni l'accabler. Aucune morale, aucun bravo, aucune projection sur l'année suivante. N'invente aucun fait absent des fiches. Écris dans la langue des fiches.
+
+Si les fiches montrent une détresse sérieuse (désespoir, idées noires, envie d'en finir), ne mets dans le récit aucun numéro d'aide, aucun conseil ni aucune mise en garde : raconte sobrement, et indique "detresse": true. Sinon, "detresse": false.
+
+Réponds uniquement en JSON : {"titre": string, "fragments": [{"quand": string, "texte": string, "citation": string ou ""}], "revient": [string, string, string], "detresse": boolean}
+
+FICHES :
+${fiches}`,
+ p3:(an,fiches,hab)=>`Tu reçois des fiches extraites de mes messages à Claude en ${an}, et quelques chiffres exacts calculés sur ces messages.
+
+Écris un court portrait « Vu par Claude » : ce qu'un lecteur attentif remarque de la façon dont je parle à Claude. Tu écris en tant que Claude, à la première personne, et tu t'adresses à moi (« tu m'écris… »).
+
+- Un titre court, 8 mots au maximum. Mets-le entre guillemets seulement si c'est une citation exacte de moi.
+- 4 observations, une phrase chacune, concrètes et vérifiables : moments où j'écris, formules qui reviennent, ce que je te délègue ou te confie, comment je réagis quand ça coince, politesse, humour. Appuie-toi sur les rubriques « COMMENT JE T'ÉCRIS » des fiches. Ajoute une courte citation exacte de moi (15 mots max) quand elle est légère et parlante.
+- Utilise au plus deux des chiffres, ceux qui disent vraiment quelque chose, glissés naturellement dans une phrase. N'affirme rien que les chiffres contredisent.
+- Une phrase de fin, sobre.
+
+Règles : la relation, pas la personnalité. Aucun diagnostic psychologique, aucun adjectif de caractère (« créatif », « perfectionniste »…), aucune flatterie, aucun conseil. N'invente rien. Ce portrait est fait pour être partagé publiquement : aucune citation ni allusion qui touche à l'intime (solitude, fatigue, moral, argent, manque de travail, santé, famille, couple), même si c'est dans les fiches ; aucun nom de personne, aucune adresse. Écris dans la langue des fiches.
+
+Réponds uniquement en JSON : {"titre": string, "observations": [{"texte": string, "citation": string ou ""}], "fin": string}
+
+CHIFFRES :
+${hab}
+
+FICHES :
+${fiches}`,
+ other:list=>`\n\nUNE VERSION PRÉCÉDENTE A DÉJÀ RETENU LES PASSAGES CI-DESSOUS. Propose une autre sélection et un autre titre : privilégie d'autres moments et d'autres citations, en gardant les mêmes règles.\n${list}`
+},
+en:{
+ relay:(an,hab)=>`YEARRUN — MY ${an} YEAR IN REVIEW WITH CLAUDE
+
+Claude, this file holds a selection of my own messages sent to Claude in ${an} (not your replies), sorted by month and by conversation, dated [day/month hour]. For busy months, only the most telling messages were kept; each month shows its total number of messages. Read the whole file before writing, all of it.
+
+When I write "go", you produce two things: the story of my year and an "As Claude sees you" portrait.
+
+THE STORY, a "textual photo montage": a series of short fragments, laid side by side like photos, that tell the year in touches rather than as a summary.
+- A title for the year, taken from my own words if possible.
+- 15 to 25 fragments, never more than 25: choose, keep only the strongest, in chronological order. Each fragment: a time marker (month or season), 1 to 4 sentences in the second person, and when possible an exact quote from me (15 words max).
+- Look for what I lived through, not what I talked about: standout moments, doubts, sparks, wins, drops and dead ends.
+- Vary the rhythm and the openings: never start two fragments in a row with a date. Alternate short sentences, lists, one-line fragments.
+- Choose quotes that carry an emotion, a doubt or a stake, rather than ones that describe a plain fact.
+- As many doubts and failures as successes. A year with no low points isn't believable.
+- The silences: spot topics that filled one or more months and then never come back, and give them a fragment or two ("In April, X. It never comes up again.").
+- Three "What keeps coming back" observations: patterns running through the year, stated as observations, not advice.
+Tone: plain, precise, honest rather than flattering. If I started ten things and finished two, the story shows it, without softening or piling on. No moral, no applause, no projection onto next year. Make nothing up: every fragment rests on real messages. Ignore purely practical exchanges with no personal stake. Never copy sensitive data (passwords, keys, numbers, addresses). If my messages show serious distress (despair, dark thoughts, wanting to end it), tell it plainly, with no helpline number or advice in the story, and set "detresse": true; otherwise false.
+
+THE "AS CLAUDE SEES YOU" PORTRAIT: what an attentive reader notices about the way I talk to you. You write as Claude, in the first person, addressing me ("you write to me…").
+- A short title, 8 words max, in quotation marks only if it's an exact quote from me.
+- 4 observations, one sentence each, concrete and checkable: when I write, phrases that recur, what I hand off or confide, how I react when things get stuck, politeness, humor. A short exact quote from me (15 words max) when it's light and telling.
+- At most two of the figures below, slipped in naturally. Claim nothing they contradict.
+- One plain closing sentence.
+The relationship, not the personality: no diagnosis, no character adjectives, no flattery, no advice. This portrait is meant to be shared publicly: no quote or hint touching on private life (loneliness, tiredness, mood, money, lack of work, health, family, relationship), no person's name, no address.
+
+ANSWER FORMAT, REQUIRED: answer only with a single json code block, with no text before or after it and no comment on your reading. This block will be pasted into the yearrun page, which lays it out. Exact structure (keep these key names):
+{"titre": string, "fragments": [{"quand": string, "texte": string, "citation": string or ""}], "revient": [string, string, string], "detresse": boolean, "portrait": {"titre": string, "observations": [{"texte": string, "citation": string or ""}], "fin": string}}
+Write in the language of my messages. If I then ask for "another version", redo the story and the portrait with other moments, other quotes and other titles, in the same format.
+
+EXACT FIGURES (computed on all my messages of the year):
+${hab}
+
+MY MESSAGES:
+`,
+ p1:(mois,an,data,i,n)=>`You are receiving my messages to Claude for ${mois} ${an}${n>1?` (part ${i+1} of ${n})`:''}. Each conversation has a title, then my messages dated [day/month hour]. Only my messages are included, not Claude's replies.
+
+Your job: gather the material for a personal year in review, not summarize the conversations. Look for what I lived through, not what I talked about.
+
+For this period, note:
+1. MOMENTS — 3 to 8 standout moments: date, what was happening in one sentence, and an exact quote of my words (15 words max) that captures it.
+2. DOUBTS — moments where I hesitate or question myself. Quote me.
+3. SPARKS — ideas or projects that start, with the first sign of enthusiasm.
+4. WINS — what comes through: something shipped, a problem solved, a decision made.
+5. DROPS AND DEAD ENDS — what I let go, what gets stuck, what fails.
+6. OPEN THREADS — topics opened and not closed (topic name + last date seen).
+7. WHAT KEEPS COMING BACK — one sentence on a repeating pattern, if there is one.
+8. HOW I WRITE TO YOU — 2 to 4 concrete observations on the way I write to Claude: times of day, phrases that recur, what I hand off or confide, how I react when things don't work, politeness, impatience, humor. Each backed by a short quote. Nothing about my personality or psychology: only what shows in my messages.
+
+Rules:
+- Make nothing up. Every item rests on a real passage; an interpretation starts with "(reading)".
+- My words before yours: quote rather than rephrase.
+- No judgment, no encouragement.
+- Ignore purely practical exchanges with no personal stake (recipe, translation, syntax, pasted text).
+- Never copy sensitive data: passwords, keys, numbers, addresses.
+- Answer in the language of my messages. Format: Markdown, the sections above, empty allowed.
+
+MY MESSAGES:
+${data}`,
+ p2:(an,fiches,un)=>`You are receiving ${un?`the notes for a single month (${un}) taken`:'monthly notes taken'} from my conversations with Claude in ${an}.
+
+Compose a "textual photo montage" of ${un?'this month':'my year'}: a series of short fragments, laid side by side like photos, that tell ${un?'the month':'the year'} in touches rather than as a summary.
+
+- A title for ${un?'this month':'the year'}, taken from my own words if possible.
+- ${un?'5 to 8 fragments, never more than 8':'15 to 25 fragments, never more than 25: choose, keep only the strongest'}, in chronological order. Each fragment: a time marker (month or season), 1 to 4 sentences in the second person, and when possible an exact quote from me (15 words max).
+- Vary the rhythm and the openings: never start two fragments in a row with a date ("On the 12th, you…"). Alternate short sentences, lists, one-line fragments.
+- Choose quotes that carry an emotion, a doubt or a stake, rather than ones that describe a plain fact.
+- As many doubts and failures as successes. A year with no low points isn't believable.
+- The silences: spot in the "open threads" the topics that filled one or more months and then never come back, and give them one or two fragments ("In April, X. It never comes up again.").
+- Three observations "What keeps coming back": the patterns running through the year, written as observations, not advice.
+
+Tone: plain, precise, honest rather than flattering. If I started ten things and finished two, the story shows it, without softening or piling on. No moral, no applause, no projection onto next year. Invent no fact that isn't in the notes. Write in the language of the notes.
+
+If the notes show serious distress (despair, dark thoughts, wanting to end it all), put no helpline number, no advice and no warning in the story: tell it plainly, and set "detresse": true. Otherwise "detresse": false.
+
+Reply only with JSON: {"titre": string, "fragments": [{"quand": string, "texte": string, "citation": string or ""}], "revient": [string, string, string], "detresse": boolean}
+
+NOTES:
+${fiches}`,
+ p3:(an,fiches,hab)=>`You are receiving notes taken from my messages to Claude in ${an}, and a few exact figures computed from those messages.
+
+Write a short portrait "As Claude sees you": what an attentive reader notices about the way I talk to Claude. You write as Claude, in the first person, addressing me ("you write to me…").
+
+- A short title, 8 words at most. Put it in quotation marks only if it is an exact quote from me.
+- 4 observations, one sentence each, concrete and checkable: when I write, phrases that recur, what I hand off or confide, how I react when things get stuck, politeness, humor. Draw on the "HOW I WRITE TO YOU" sections of the notes. Add a short exact quote from me (15 words max) when it is light and telling.
+- Use at most two of the figures, the ones that really say something, slipped naturally into a sentence. Claim nothing the figures contradict.
+- One closing sentence, plain.
+
+Rules: the relationship, not the personality. No psychological diagnosis, no character adjectives ("creative", "perfectionist"…), no flattery, no advice. Make nothing up. This portrait is made to be shared publicly: no quote or hint touching on private life (loneliness, tiredness, mood, money, lack of work, health, family, partner), even if it is in the notes; no people's names, no addresses. Write in the language of the notes.
+
+Reply only with JSON: {"titre": string, "observations": [{"texte": string, "citation": string or ""}], "fin": string}
+
+FIGURES:
+${hab}
+
+NOTES:
+${fiches}`,
+ other:list=>`\n\nA PREVIOUS VERSION ALREADY USED THE PASSAGES BELOW. Propose another selection and another title: favor other moments and other quotes, keeping the same rules.\n${list}`
+}};
+
+let lang='fr';
+try{const s=localStorage.getItem('yearrun-lang');lang=s==='fr'||s==='en'?s:((navigator.language||'').toLowerCase().startsWith('fr')?'fr':'en')}catch{lang=(navigator.language||'').toLowerCase().startsWith('fr')?'fr':'en'}
+const t=(k,...a)=>{const v=L[lang][k];return typeof v==='function'?v(...a):v};
+const MOIS=()=>L[lang].months;
+
+let convs=[],year=2026,byMonth=[],fiches={},montage=null,sample=null,running=false,dropState='idle',links=[],phase=null,resumeKey=null,only=null;
+const tiers={};
+
+function applyLang(){
+ document.documentElement.lang=lang;document.title=t('title');
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('[data-h]').forEach(e=>e.innerHTML=t(e.dataset.h));
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+ $('#ex').setAttribute('aria-label',t('exAria'));$('#month').setAttribute('aria-label',t('monthAria'));$('#year').setAttribute('aria-label',t('yearAria'));
+ setDrop(dropState);if(links.length)showLinks(links);
+ if(convs.length)stats();
+ if(!$('#progress').hidden)cells();
+ if(phase)$('#phase').textContent=phase();
+ if(resumeKey)$('#resumeMsg').textContent=resumeKey();
+ drawTiers();
+ if(diagKey)$('#diag').textContent=t(diagKey)+techLine();
+ if(montage&&!$('#result').hidden)render(false);
+ if(portrait)renderPortrait(false);
+ refresh();
+}
+function setDrop(s){
+ dropState=s;const k=s==='next'?'Next':s==='done'?'Done':'Idle';
+ $('#dropA').textContent=t('drop'+k+'A');$('#dropB').textContent=t('drop'+k+'B');
+ $('#drop').classList.toggle('next',s==='next');
+}
+const setPhase=f=>{phase=f;$('#phase').textContent=f?f():''};
+
+const downloads=true;
+let diagKey='';
+const techLine=()=>'';
+const showErr=m=>{const e=$('#err');e.textContent=m;e.hidden=!m};
+const textOf=m=>{if(typeof m.text==='string'&&m.text.trim())return m.text;if(Array.isArray(m.content))return m.content.filter(p=>p&&p.type==='text').map(p=>p.text||'').join('\n');return ''};
+const clip=s=>{s=s.replace(/\n{3,}/g,'\n\n').trim();return s.length>800?s.slice(0,800)+' […]':s};
+const unq=c=>String(c).replace(/^[«"“\s]+|[»"”\s]+$/g,'');
+const quote=c=>lang==='fr'?`« ${unq(c)} »`:`“${unq(c)}”`;
+
+async function jsonTexts(f){
+ if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){
+  if(!window.JSZip)throw new Error(t('eZip'));
+  setLoad(t('loadOpen',f.name));await paint();
+  const z=await JSZip.loadAsync(f);
+  const es=Object.values(z.files).filter(x=>!x.dir&&/\.json$/i.test(x.name));
+  const pct=new Array(es.length).fill(0);
+  return Promise.all(es.map((e,i)=>e.async('string',m=>{pct[i]=m.percent;setLoad(t('loadUnzip',Math.round(pct.reduce((a,b)=>a+b,0)/es.length)))})));
+ }
+ return [await f.text()];
+}
+function collect(v,out,lk){
+ if(Array.isArray(v)){v.forEach(x=>collect(x,out,lk));return}
+ if(!v||typeof v!=='object')return;
+ if(Array.isArray(v.data_files)){
+  for(const d of v.data_files)if(d&&d.category==='conversations'&&/^https:\/\/claude\.ai\/export\//.test(String(d.export_url)))lk.push(String(d.export_url));
+  return;
+ }
+ if(Array.isArray(v.chat_messages)){out.push(v);return}
+ if(Array.isArray(v.conversations))collect(v.conversations,out,lk);
+}
+function showLinks(lk){
+ links=[...new Set(lk)];
+ $('#linkBtns').innerHTML=links.map((l,i)=>`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">${esc(t('linkBtn',links.length,i))}</a>`).join('');
+ $('#links').hidden=!links.length;
+ if(links.length&&dropState!=='done')setDrop('next');
+}
+const paint=()=>new Promise(r=>(window.requestAnimationFrame||(f=>setTimeout(f,16)))(()=>setTimeout(r,0)));
+function setLoad(msg){const d=$('#drop');d.classList.toggle('busy',!!msg);$('#loading').hidden=!msg;if(msg)$('#loadTxt').textContent=msg}
+let loadingFile=false;
+async function readFiles(files){
+ if(loadingFile)return;loadingFile=true;
+ setLoad(t('loadRead',files.map(f=>f.name).join(', ')));await paint();
+ try{await readFilesInner(files)}finally{loadingFile=false;setLoad(null)}
+}
+async function readFilesInner(files){
+ showErr('');
+ const raw=[],lk=[],seen=new Set();
+ try{
+  for(const f of files)for(const s of await jsonTexts(f)){
+   setLoad(t('loadParse'));await paint();
+   let d;try{d=JSON.parse(s)}catch{continue}
+   collect(d,raw,lk);
+  }
+ }catch(e){showErr(e.message||t('eRead'));return}
+ if(lk.length&&!raw.length){dropState='idle';showLinks(lk);return}
+ if(!lk.length&&!raw.length&&files.length){showErr(t('eNoData'));return}
+ $('#total').textContent=t('reading');$('#stats').classList.add('on');$('#bars').innerHTML='';
+ try{
+  const arr=raw.filter(c=>{const k=c.uuid||JSON.stringify([c.name,c.created_at]);if(seen.has(k))return false;seen.add(k);return true});
+  convs=arr.map(c=>({titre:c.name||t('untitled'),date:new Date(c.created_at),
+   msgs:(c.chat_messages||[]).filter(m=>m.sender==='human').map(m=>({d:new Date(m.created_at||c.created_at),t:textOf(m)})).filter(m=>m.t.trim()&&!isNaN(m.d))})).filter(c=>c.msgs.length);
+  if(!convs.length)throw new Error(t('eNoConv'));
+  const years=[...new Set(convs.flatMap(c=>c.msgs.map(m=>m.d.getFullYear())))].sort((a,b)=>b-a);
+  year=years.includes(2026)?2026:years[0];
+  $('#year').innerHTML=years.map(y=>`<option${y===year?' selected':''}>${esc(y)}</option>`).join('');
+  $('#year').disabled=false;$('#year').hidden=years.length<2;resetWork();links=[];$('#links').hidden=true;setDrop('done');
+  setLoad(t('loadStats'));await paint();
+  stats();
+ }catch(e){convs=[];$('#stats').classList.remove('on');showErr(e.message||t('eRead'))}
+ refresh();
+}
+
+function group(){
+ byMonth=Array.from({length:12},()=>new Map());
+ for(const c of convs)for(const m of c.msgs){
+  if(m.d.getFullYear()!==year)continue;
+  const mo=m.d.getMonth(),k=c.titre+'|'+c.date.getTime();
+  if(!byMonth[mo].has(k))byMonth[mo].set(k,{titre:c.titre,lines:[]});
+  byMonth[mo].get(k).lines.push(m);
+ }
+}
+function stats(){
+ group();
+ const counts=byMonth.map(m=>[...m.values()].reduce((s,v)=>s+v.lines.length,0));
+ const nconv=new Set(byMonth.flatMap(m=>[...m.keys()])).size,max=Math.max(1,...counts);
+ $('#total').textContent=t('total',nconv,year,counts.reduce((a,b)=>a+b,0));
+ const avail=counts.map((n,i)=>[n,i]).filter(x=>x[0]>0);
+ const prev=$('#month').value;
+ const def=avail.some(x=>String(x[1])===prev)?+prev:(avail.find(x=>x[0]>=50)||avail[0]||[0,0])[1];
+ $('#month').innerHTML=avail.map(([n,i])=>`<option value="${i}"${i===def?' selected':''}>${esc(cap(MOIS()[i]))} · ${n} ${t('msg')}</option>`).join('');
+ $('#month').disabled=!avail.length;
+ $('#bars').innerHTML=counts.map((n,i)=>`<div class="row"><span>${esc(cap(L[lang].short[i]))}</span><span class="bar"><i style="width:${(n/max*100).toFixed(1)}%"></i></span><span>${n}</span></div>`).join('');
+}
+function chunks(mo){
+ const LIM=90000,out=[];let cur='';
+ for(const v of byMonth[mo].values()){
+  let b=`\n### ${v.titre}\n`+v.lines.sort((a,b)=>a.d-b.d).map(m=>`[${m.d.getDate()}/${mo+1} ${m.d.getHours()}h] ${clip(m.t)}`).join('\n');
+  if(b.length>LIM)b=b.slice(0,LIM);
+  if(cur.length+b.length>LIM){out.push(cur);cur=''}
+  cur+=b;
+ }
+ if(cur)out.push(cur);
+ return out;
+}
+
+const mstate={},partial={};let prevMontage=null,prevPortrait=null;
+const resetWork=()=>{fiches={};montage=null;portrait=null;prevMontage=null;prevPortrait=null;for(const k in mstate)delete mstate[k];for(const k in partial)delete partial[k];renderPortrait()};
+function cells(){
+ $('#months').innerHTML=MOIS().map((m,i)=>{
+  const st=!byMonth[i].size?'empty':fiches[i]?'ok':(mstate[i]||'');
+  const txt=st==='empty'?t('mEmpty'):st==='ok'?t('mOk'):st==='on'?t('mOn',1,1):t('mTodo');
+  return `<li class="m ${st}" id="c${i}"><b>${esc(cap(m))}</b><span>${esc(txt)}</span></li>`}).join('');
+}
+const mark=(i,cls,txt)=>{mstate[i]=cls;const c=$('#c'+i);if(!c)return;c.className='m '+cls;c.lastElementChild.textContent=txt};
+
+function showTier(step,r){const k=r&&r.modelTierApplied;if(!k)return;tiers[step]=r.modelApplied?{name:r.modelApplied}:{tier:k};drawTiers()}
+function drawTiers(){$('#model').textContent=Object.entries(tiers).map(([s,v])=>`${t(s)} : ${v.name||t('tier')[v.tier]||v.tier}`).join(' · ')}
+function parseJSON(s){
+ try{return JSON.parse(s)}catch{}
+ const f=s.match(/```(?:json)?\s*([\s\S]*?)```/);if(f){try{return JSON.parse(f[1])}catch{}}
+ const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(s.slice(a,b+1))}catch{}}
+ return null;
+}
+
+async function run(){
+ if(running||!sample)return;prevMontage=null;running=true;$('#go').disabled=true;$('#try').disabled=true;$('#resume').hidden=true;resumeKey=null;
+ $('#progress').hidden=false;$('#result').hidden=true;cells();$('#progress').scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  const jobs=[],scope=[];
+  for(let mo=0;mo<12;mo++){
+   if(!byMonth[mo].size||fiches[mo]||(only!==null&&mo!==only))continue;
+   scope.push(mo);const parts=chunks(mo);
+   if(!partial[mo]||partial[mo].length!==parts.length)partial[mo]=new Array(parts.length).fill(null);
+   parts.forEach((p,i)=>{if(partial[mo][i]==null)jobs.push({mo,i,p,n:parts.length})});
+  }
+  const finish=mo=>{const a=partial[mo];if(a&&a.every(x=>x!=null)&&!fiches[mo]){fiches[mo]=`## ${cap(MOIS()[mo])} ${year}\n`+a.join('\n\n');mark(mo,'ok',t('mOk'))}};
+  scope.forEach(finish);
+  let k=0,fail=null;
+  const worker=async()=>{
+   while(!fail&&k<jobs.length){
+    const j=jobs[k++];
+    mark(j.mo,'on',t('mOn',j.i+1,j.n));setPhase(()=>t('phRead',MOIS()[j.mo]));
+    try{const r=await sample(PR[lang].p1(MOIS()[j.mo],year,j.p,j.i,j.n),{modelTier:'quick'});partial[j.mo][j.i]=r.text;showTier('stRead',r);finish(j.mo)}
+    catch(e){fail=fail||e}
+   }
+  };
+  await Promise.all([worker(),worker()]);
+  if(fail)throw fail;
+  setPhase(()=>t('phWrite'));
+  await recit(false);setPhase(()=>t('phDone'));
+ }catch(e){
+  const msg=e&&e.message;
+  resumeKey=e&&e.code==='rate_limited'?()=>t('eRate'):e&&e.code==='not_granted'?()=>t('eGrant'):()=>t('eOther',msg||t('eUnknown'));
+  setPhase(()=>t('phPause'));$('#resumeMsg').textContent=resumeKey();$('#resume').hidden=false;
+  for(let i=0;i<12;i++)if(byMonth[i].size&&!fiches[i])mark(i,'',t('mTodo'));
+ }finally{running=false;refresh()}
+}
+async function recit(autre,tier){
+ const all=only!==null?fiches[only]:Object.keys(fiches).map(Number).sort((a,b)=>a-b).map(k=>fiches[k]).join('\n\n---\n\n');
+ let p=PR[lang].p2(year,all,only!==null?MOIS()[only]:'');
+ if(autre&&montage)p+=PR[lang].other(montage.fragments.map(f=>'- '+f.texte).join('\n'));
+ const r=await sample(p,{modelTier:tier||'complex',cache:false});
+ showTier('stWrite',r);
+ const v=parseJSON(r.text);
+ if(!v||!Array.isArray(v.fragments))throw{code:'bad',message:t('eBad')};
+ if(montage)prevMontage=montage;montage=v;montage.essai=only;render(true);
+}
+async function autre(){
+ if(running||!sample||!Object.keys(fiches).length)return;
+ running=true;$('#regen').disabled=true;$('#toast').textContent=t('rgRun');
+ try{await recit(true);$('#toast').textContent=''}
+ catch(e){$('#toast').textContent=e&&e.code==='rate_limited'?t('rgRate'):t('rgFail')}
+ finally{running=false;$('#regen').disabled=false;refresh()}
+}
+let portrait=null;
+function habits(){
+ const ms=[];for(const c of convs)for(const m of c.msgs)if(m.d.getFullYear()===year&&(only===null||m.d.getMonth()===only))ms.push(m);
+ const n=ms.length||1,hrs=Array(24).fill(0),mon=Array(12).fill(0);let pol=0;
+ for(const m of ms){hrs[m.d.getHours()]++;mon[m.d.getMonth()]++;if(/\b(merci|stp|svp|s'il te pla[iî]t|thanks|thank you|please)\b/i.test(m.t))pol++}
+ const pct=x=>Math.round(x/n*100);
+ const night=pct(hrs.slice(22).reduce((a,b)=>a+b,0)+hrs.slice(0,5).reduce((a,b)=>a+b,0));
+ const morn=pct(hrs.slice(5,9).reduce((a,b)=>a+b,0));
+ const top=hrs.indexOf(Math.max(...hrs)),busy=MOIS()[mon.indexOf(Math.max(...mon))];
+ return t('hab',ms.length,year,night,morn,top,busy,pct(pol));
+}
+async function makePortrait(){
+ if(running||!sample||!Object.keys(fiches).length)return;
+ running=true;$('#seeMe').disabled=true;$('#pAgain').disabled=true;$('#pToast').textContent=t('pRun');
+ try{
+  const all=Object.keys(fiches).map(Number).sort((a,b)=>a-b).map(k=>fiches[k]).join('\n\n---\n\n');
+  const r=await sample(PR[lang].p3(year,all,habits()),{modelTier:'complex',cache:false});
+  const v=parseJSON(r.text);
+  if(!v||!Array.isArray(v.observations))throw{code:'bad'};
+  if(portrait)prevPortrait=portrait;portrait=v;$('#pToast').textContent='';renderPortrait(true);
+ }catch(e){$('#pToast').textContent=e&&e.code==='rate_limited'?t('rgRate'):t('pFail')}
+ finally{running=false;$('#seeMe').disabled=false;$('#pAgain').disabled=false;refresh()}
+}
+function renderPortrait(scroll){
+ if(!portrait){$('#pCard').hidden=true;return}
+ $('#pTitle').textContent=portrait.titre||t('pTag');
+ $('#pObs').innerHTML=portrait.observations.map(o=>`<li>${esc(o.texte)}${o.citation?`<i>${esc(quote(o.citation))}</i>`:''}</li>`).join('');
+ $('#pFin').textContent=portrait.fin||'';
+ $('#prevP').hidden=!prevPortrait;$('#imgP').hidden=!downloads;$('#imgBox').hidden=true;
+ $('#pCard').hidden=false;
+ if(scroll)$('#pCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function wrapLines(x,text,maxW){
+ const words=String(text).split(/\s+/).filter(Boolean),lines=[];let line='';
+ for(const w of words){const test=line?line+' '+w:w;if(x.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test}
+ if(line)lines.push(line);return lines;
+}
+function rrect(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+async function portraitPNG(){
+ try{await Promise.all(['700 56px "Space Grotesk"','400 30px "Source Serif 4"','italic 400 30px "Source Serif 4"','700 22px "Space Mono"'].map(f=>document.fonts.load(f)))}catch{}
+ const W=1080,H=1350,NAVY='#0B2E4A',SUN='#FFE3A6',RED='#E0262B',TXT='#E9F1F4',MUTE='#9cc2cb',SEP='rgba(255,255,255,.16)';
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const m=90,iw=W-2*m,footH=150,obs=portrait.observations||[];
+ x.fillStyle=NAVY;x.fillRect(0,0,W,H);
+ const tag=`${t('pTag')} · ${year}`;x.font='700 22px "Space Mono", monospace';
+ const tw=x.measureText(tag).width+32;x.fillStyle=SUN;x.fillRect(m,110,tw,44);
+ x.fillStyle=NAVY;x.textBaseline='middle';x.fillText(tag,m+16,133);
+ let ts=56;x.font=`700 ${ts}px "Space Grotesk", sans-serif`;let tl=wrapLines(x,portrait.titre||'',iw);
+ while(tl.length>3&&ts>40){ts-=4;x.font=`700 ${ts}px "Space Grotesk", sans-serif`;tl=wrapLines(x,portrait.titre||'',iw)}
+ const tlh=Math.round(ts*1.14);x.textBaseline='top';x.fillStyle='#ffffff';
+ let y=190;for(const l of tl){x.fillText(l,m,y);y+=tlh}
+ const top=y+40,avail=H-footH-30-top;
+ const plan=(s,withQ)=>{
+  const out=[];let hgt=0;
+  obs.forEach(o=>{
+   x.font=`400 ${s}px "Source Serif 4", Georgia, serif`;const ol=wrapLines(x,o.texte,iw);out.push({lines:ol,font:x.font,lh:s*1.4,col:TXT});hgt+=ol.length*s*1.4;
+   if(withQ&&o.citation){x.font=`italic 400 ${Math.round(s*.88)}px "Source Serif 4", Georgia, serif`;const ql=wrapLines(x,quote(o.citation),iw);out.push({lines:ql,font:x.font,lh:s*1.3,col:SUN});hgt+=ql.length*s*1.3}
+   out.push({sep:true,s});hgt+=s*1.15;
+  });
+  if(portrait.fin){x.font=`italic 400 ${s}px "Source Serif 4", Georgia, serif`;const fl=wrapLines(x,portrait.fin,iw);out.push({lines:fl,font:x.font,lh:s*1.4,col:'#ffffff'});hgt+=fl.length*s*1.4}
+  else if(out.length&&out[out.length-1].sep){out.pop();hgt-=s*1.15}
+  return{out,hgt};
+ };
+ let s=34,pl=plan(s,true);
+ while(pl.hgt>avail&&s>20){s-=1;pl=plan(s,true)}
+ if(pl.hgt>avail){s=30;pl=plan(s,false);while(pl.hgt>avail&&s>18){s-=1;pl=plan(s,false)}}
+ y=top;x.textBaseline='top';
+ for(const b of pl.out){
+  if(b.sep){y+=b.s*.55;x.strokeStyle=SEP;x.lineWidth=2;x.beginPath();x.moveTo(m,y);x.lineTo(m+iw,y);x.stroke();y+=b.s*.6;continue}
+  x.font=b.font;x.fillStyle=b.col;for(const l of b.lines){x.fillText(l,m,y);y+=b.lh}
+ }
+ const fy=H-footH/2;x.textBaseline='middle';x.font='700 50px "Space Grotesk", sans-serif';x.fillStyle='#ffffff';x.fillText('year',m,fy);
+ const yw=x.measureText('year').width,rw=x.measureText('run').width+30;
+ x.fillStyle=RED;rrect(x,m+yw+6,fy-29,rw,58,29);x.fill();x.fillStyle='#ffffff';x.fillText('run',m+yw+21,fy+1);
+ x.font='700 20px "Space Mono", monospace';x.fillStyle=MUTE;x.textAlign='right';x.fillText(t('imgFoot'),W-m,fy);x.textAlign='left';
+ return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('png')),'image/png'));
+}
+const portraitText=()=>`${t('pShare',year)}\n${portrait.titre}\n\n${portrait.observations.map(o=>'— '+o.texte+(o.citation?` ${quote(o.citation)}`:'')).join('\n')}${portrait.fin?`\n\n${portrait.fin}`:''}\n\n${t('selFoot')}`;
+function render(scroll){
+ const sel=new Set([...document.querySelectorAll('#frags input:checked')].map(c=>c.dataset.i));
+ $('#mTitle').textContent=montage.titre||t('yTitle',year);
+ $('#intro').textContent=montage.essai!=null?t('introTry',MOIS()[montage.essai],year):t('intro');
+ $('#frags').innerHTML=montage.fragments.map((f,i)=>`<li class="frag${scroll||!sel.has(String(i))?'':' sel'}" id="f${i}"><span class="when">${esc(String(f.quand||'').toUpperCase())}</span><p>${esc(f.texte)}</p>${f.citation?`<blockquote>${esc(quote(f.citation))}</blockquote>`:''}<label><input type="checkbox" data-i="${i}"${scroll||!sel.has(String(i))?'':' checked'}> ${esc(t('share'))}</label></li>`).join('');
+ const rv=Array.isArray(montage.revient)?montage.revient:[];
+ $('#revient').hidden=!rv.length;
+ $('#revient').innerHTML=rv.length?`<h3>${esc(t('revient'))}</h3><ul>${rv.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:'';
+ $('#prevR').hidden=!prevMontage;
+ $('#care').hidden=!montage.detresse;$('#care').innerHTML=montage.detresse?t('care'):'';
+ $('#result').hidden=false;$('#copySel').disabled=!$('#frags input:checked');
+ if(scroll)$('#result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+const fragText=f=>`${f.quand}\n${f.texte}${f.citation?`\n${quote(f.citation)}`:''}`;
+async function copy(s,el='#toast'){
+ try{await navigator.clipboard.writeText(s);$(el).textContent=t('copied')}catch{$(el).textContent=t('copyFail')}
+ setTimeout(()=>$(el).textContent='',2500);
+}
+function refresh(){const off=!convs.length;$('#prep').disabled=off;$('#show').disabled=!$('#paste').value.trim()}
+
+// ---- préparation du fichier pour Claude ----
+const BUDGET=450000,CUT=600;
+const REFLEX=/^(ok|okay|oui|non|yes|no|merci|thanks|thank you|thx|continue|vas[- ]y|go|top|parfait|super|nickel|d'accord|daccord|ça marche|c'est bon|next|suite|great|perfect|cool|nice)[\s.!]*$/i;
+const WORDS=/\b(doute|douter|peur|j'h[ée]site|h[ée]site|gal[èe]re|enfin|[çc]a marche|fier|fi[èe]re|fatigu\w*|crev[ée]|abandon\w*|l[âa]che|d[ée]courag\w*|stress\w*|angoiss\w*|content|heureux|triste|marre|nul|bravo|r[ée]ussi|[ée]chec|rat[ée]|bloqu\w*|perdu|inquiet|envie|r[êe]ve|incroyable|g[ée]nial|d[ée][çc]u|dommage|bizarre|honte|wow|ouf|je sais pas|je ne sais pas|aucune id[ée]e|pourquoi|vraiment|doubt\w*|afraid|scared|worried|finally|it works|proud|tired|exhausted|give up|gave up|quit|stuck|lost|happy|sad|fed up|failed|fail\w*|dream|amazing|awesome|disappointed|weird|ashamed|no idea|i don't know|why|really)\b/gi;
+function selectYear(){
+ const MN=MOIS(),ms=[];
+ for(const c of convs){
+  const hs=c.msgs.filter(m=>m.d.getFullYear()===year);
+  hs.forEach((m,i)=>{
+   let x=m.t.trim();if(!x||REFLEX.test(x))return;
+   const long=x.length>CUT;if(long)x=x.slice(0,CUT)+' […]';
+   let sc=Math.min((x.match(WORDS)||[]).length,4)*2;
+   if(i===0)sc+=4;if(i===hs.length-1&&hs.length>1)sc+=2;
+   if(/\b(je|j'|moi|me|mon|ma|mes|i|i'm|me|my)\b/i.test(x))sc+=1;
+   if(/\?/.test(x))sc+=1;if(/!/.test(x))sc+=1;
+   const h=m.d.getHours();if(h>=22||h<5)sc+=1;
+   if(long)sc-=2;if(x.length<25)sc-=1;
+   ms.push({d:m.d,mo:m.d.getMonth(),conv:c.titre,t:x,s:sc});
+  });
+ }
+ const line=m=>`[${m.d.getDate()}/${m.d.getMonth()+1} ${m.d.getHours()}h] ${m.t.replace(/\s+/g,' ')}`;
+ const byMo=Array.from({length:12},()=>[]);ms.forEach(m=>{m.L=line(m);byMo[m.mo].push(m)});
+ const tot=ms.reduce((a,m)=>a+m.L.length,0)||1,active=byMo.filter(a=>a.length).length||1;
+ const FLOOR=Math.min(15000,BUDGET/active/2);
+ let out='';
+ for(let mo=0;mo<12;mo++){
+  const a=byMo[mo];
+  if(!a.length){out+=`\n## ${MN[mo]} ${year}\n${t('fNone')}\n`;continue}
+  const share=FLOOR+(BUDGET-FLOOR*active)*a.reduce((x,m)=>x+m.L.length,0)/tot;
+  const keep=new Set();let used=0;
+  for(const m of [...a].sort((x,y)=>y.s-x.s)){const n=m.L.length+1;if(used+n>share)continue;keep.add(m);used+=n}
+  const k=a.filter(m=>keep.has(m)).sort((x,y)=>x.d-y.d);
+  out+=`\n## ${MN[mo]} ${year} — ${t('fCount',a.length,k.length)}\n`;
+  let cur='';for(const m of k){if(m.conv!==cur){cur=m.conv;out+=`\n### ${cur}\n`}out+=m.L+'\n'}
+ }
+ return out;
+}
+function yearFile(){only=null;return PR[lang].relay(year,habits())+selectYear()}
+let showing=false;
+async function showPasted(){
+ if(showing)return;showing=true;try{await showPastedInner()}finally{showing=false}
+}
+async function showPastedInner(){
+ const v=parseJSON($('#paste').value.trim());
+ const ok=v&&Array.isArray(v.fragments)&&v.fragments.length;
+ $('#pasteErr').hidden=!!ok;if(!ok){$('#pasteErr').textContent=t('pasteBad');return}
+ const p=v.portrait,hasP=p&&Array.isArray(p.observations)&&p.observations.length;
+ const steps=['ld1','ld2'].concat(hasP?['ld3']:[]);
+ $('#show').hidden=true;$('#showLoad').hidden=false;
+ for(const k of steps){$('#showTxt').textContent=t(k);await new Promise(r=>setTimeout(r,900+Math.random()*500))}
+ $('#showLoad').hidden=true;$('#show').hidden=false;
+ if(montage)prevMontage=montage;montage={titre:v.titre,fragments:v.fragments,revient:v.revient,detresse:!!v.detresse};
+ if(hasP){if(portrait)prevPortrait=portrait;portrait=p}
+ render(true);renderPortrait(false);
+}
+
+const drop=$('#drop');
+['dragenter','dragover'].forEach(k=>drop.addEventListener(k,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(k=>drop.addEventListener(k,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=[...e.dataTransfer.files];if(f.length)readFiles(f)});
+$('#file').addEventListener('change',e=>{const f=[...e.target.files];if(f.length)readFiles(f)});
+$("#year").addEventListener("change",e=>{year=+e.target.value;resetWork();stats();refresh()});
+$('#prep').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(yearFile());$('#prepToast').textContent=t('prepCopied')}catch{$('#prepToast').textContent=t('copyFail')}});
+$('#paste').addEventListener('input',refresh);$('#show').addEventListener('click',showPasted);
+$('#prevR').addEventListener('click',()=>{if(!prevMontage||running)return;[montage,prevMontage]=[prevMontage,montage];render(true)});
+$('#prevP').addEventListener('click',()=>{if(!prevPortrait||running)return;[portrait,prevPortrait]=[prevPortrait,portrait];renderPortrait(false)});
+$('#copyP').addEventListener('click',()=>{if(portrait)copy(portraitText(),'#pToast')});
+$('#imgP').addEventListener('click',async()=>{
+ if(!portrait||!downloads)return;
+ $('#imgP').disabled=true;
+ try{const blob=await portraitPNG();const u=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(blob)});
+  $('#pImg').src=u;$('#pImg').alt=portrait.titre||'';$('#imgBox').hidden=false;
+  $('#imgBox').scrollIntoView({behavior:'smooth',block:'nearest'})}
+ catch(e){$('#pToast').textContent=t('imgFail')}
+ finally{$('#imgP').disabled=false;setTimeout(()=>$('#pToast').textContent='',3000)}
+});
+$('#frags').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;$('#f'+i).classList.toggle('sel',e.target.checked);$('#copySel').disabled=!$('#frags input:checked')});
+$('#copyAll').addEventListener('click',()=>copy(`${montage.titre}\n\n${montage.fragments.map(fragText).join('\n\n')}${(montage.revient||[]).length?`\n\n${t('revient')}\n`+montage.revient.map(r=>'— '+r).join('\n'):''}`));
+$('#copySel').addEventListener('click',()=>{const s=[...document.querySelectorAll('#frags input:checked')].map(c=>montage.fragments[+c.dataset.i]);copy(`${t('selHead',year)}\n\n${s.map(fragText).join('\n\n')}\n\n${t('selFoot')}`)});
+$('#restart').addEventListener('click',()=>{$('#paste').value='';$('#pasteErr').hidden=true;refresh();$('#paste').closest('.door').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{try{$('#paste').focus({preventScroll:true})}catch{}},400)});
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('yearrun-lang',lang)}catch{}applyLang()}));
+applyLang();
+}
+</script>
+</body>
+</html>
