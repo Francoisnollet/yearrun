@@ -2,9 +2,9 @@
 
 **Ton année avec Claude, racontée avec tes propres mots. Gratuit, sans installation, et personne d'autre que Claude ne voit tes conversations.**
 
-> **In English:** yearrun turns your Claude.ai export into a story of your year: your doubts, your sparks, what you pulled off and what you quietly dropped, told in your own words. It also shows what keeps coming back, and how Claude sees the way you write to it. Your file is read in your browser; you paste the prepared text into a Claude conversation, then paste Claude's answer back into yearrun, which lays it out. No server, nothing kept. Requires a paid Claude plan. Available in English and French: [open yearrun](https://claude.ai/artifact/4aNxNRNVJdW5CmAuhrvotK).
+> **In English:** yearrun turns your Claude.ai export into a story of your year: your doubts, your sparks, what you pulled off and what you quietly dropped, told in your own words. It also shows what keeps coming back, and how Claude sees the way you write to it. Your file is read in your browser; you paste the prepared text into a Claude conversation, then paste Claude's answer back into yearrun, which lays it out. No server, nothing kept. Requires a paid Claude plan. Available in English and French: [open yearrun](https://francoisnollet.github.io/yearrun/).
 
-**[→ Ouvrir yearrun](https://claude.ai/artifact/4aNxNRNVJdW5CmAuhrvotK)**
+**[→ Ouvrir yearrun](https://francoisnollet.github.io/yearrun/)**
 
 ![La page d'accueil de yearrun](apercu.png)
 
@@ -33,7 +33,7 @@ Tu coches les moments que tu veux bien montrer et tu les copies. Le reste reste 
 Il te faut **un ordinateur** (l'export de Claude ne se fait pas depuis le téléphone) et **un compte Claude payant** (Pro ou Max) : le texte de ton année est trop long pour l'offre gratuite.
 
 1. **Exporte tes conversations.** Sur claude.ai, clique sur ton nom en bas à gauche, puis Paramètres → Confidentialité → Exporter les données. Choisis la période « Personnalisé », du 1er janvier à aujourd'hui. Claude t'envoie un code par e-mail : entre-le, puis reclique sur Exporter.
-2. **Dépose le fichier dans [yearrun](https://claude.ai/artifact/4aNxNRNVJdW5CmAuhrvotK).** Quelques minutes après l'export, un e-mail t'annonce que tes données sont prêtes : clique, un petit fichier `.json` se télécharge (ce n'est qu'une liste de liens). Dépose-le dans yearrun, qui affiche un bouton pour télécharger tes conversations, puis dépose le fichier téléchargé (`conversations-000.zip`).
+2. **Dépose le fichier dans [yearrun](https://francoisnollet.github.io/yearrun/).** Quelques minutes après l'export, un e-mail t'annonce que tes données sont prêtes : clique, un petit fichier `.json` se télécharge (ce n'est qu'une liste de liens). Dépose-le dans yearrun, qui affiche un bouton pour télécharger tes conversations, puis dépose le fichier téléchargé (`conversations-000.zip`).
 3. **Fais écrire Claude.** Clique sur « Copier mon année ». Ouvre une nouvelle conversation dans Claude, colle (Claude en fait une pièce jointe), écris **vas-y** et envoie. Choisis le meilleur modèle disponible.
 4. **Colle la réponse.** Claude répond par un bloc de code : copie-le avec son bouton « Copier », reviens dans yearrun et colle-le à l'étape 04. Ton récit et ton portrait s'affichent.
 
@@ -64,7 +64,7 @@ Claude écrit ensuite le récit et le portrait dans un format que yearrun sait m
 
 ## Pourquoi ce parcours en copier-coller
 
-La première version de yearrun faisait tout dans la page : elle demandait elle-même à Claude de lire l'année, mois par mois. Mais aujourd'hui, une page Claude partagée publiquement ne peut pas appeler Claude pour un visiteur extérieur à l'organisation de son auteur. Le copier-coller contourne cette limite sans serveur et sans clé API.
+La première version de yearrun faisait tout dans la page : elle demandait elle-même à Claude de lire l'année, mois par mois. Mais aujourd'hui, une page Claude partagée publiquement ne peut pas appeler Claude pour un visiteur extérieur à l'organisation de son auteur. Le copier-coller contourne cette limite sans serveur et sans clé API. Et comme la page n'appelle plus Claude, elle est simplement hébergée ici, avec GitHub Pages : le code que tu lis dans ce dépôt est exactement celui qui tourne.
 
 Cette version automatique est gardée dans [`yearrun-auto.html`](yearrun-auto.html), en attendant que les règles de partage évoluent.
 
